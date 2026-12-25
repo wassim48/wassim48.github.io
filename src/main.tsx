@@ -13,8 +13,18 @@ function Arrow({direction = "up"}:{direction?: "down" | "up" | "right"}) {
   return <svg className={direction} width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
 }
 
+function initialFrench() {
+  try {
+    const saved=localStorage.getItem("locale")
+    if(saved) return saved==="fr"
+  } catch {
+    // Some browsers restrict storage in private sessions.
+  }
+  return navigator.language.startsWith("fr")
+}
+
 function App() {
-  const [fr,setFr]=useState(()=> (localStorage.getItem("locale") || navigator.language).startsWith("fr"))
+  const [fr,setFr]=useState(initialFrench)
   const [menu,setMenu]=useState(false)
   const video = useRef<HTMLVideoElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -42,7 +52,11 @@ function App() {
       </nav>
       <div className="actions">
         <button className="language" aria-label={t("Passer en français","Switch to English")} onClick={()=>{
-          localStorage.setItem("locale",fr?"en":"fr")
+          try {
+            localStorage.setItem("locale",fr?"en":"fr")
+          } catch {
+            // The language choice still applies for this visit.
+          }
           setFr(!fr)
         }}><span className={fr?"":"active"}>EN</span> / <span className={fr?"active":""}>FR</span></button>
         <a className="navcv" href={cv} download>{t("Résumé","CV")} <Arrow direction="down"/></a>
